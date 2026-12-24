@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Same difficulty, different pay</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='10' fill='%23ff4d85'/%3E%3Ccircle cx='20' cy='16' r='10' fill='%2300838d' style='mix-blend-mode:multiply'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Title;src:url(data:font/woff2;base64,@@TITLE@@) format("woff2");font-weight:100 900}
+@font-face{font-family:Text;src:url(data:font/woff2;base64,@@TEXT@@) format("woff2");font-weight:100 900}
+:root{--pink:#ff4d85;--teal:#00838d;--both:#0b3f56;--ink:#13262e;--soft:#55686f}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.5 Text,"Segoe UI",sans-serif;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.top{position:relative;padding:34px clamp(18px,4vw,60px) 0;isolation:isolate;overflow:hidden;min-height:min(46vw,600px)}
+.disc{position:absolute;border-radius:50%;mix-blend-mode:multiply;z-index:-1}
+.disc.p{width:min(46vw,640px);aspect-ratio:1;background:var(--pink);right:20vw;top:-150px}
+.disc.t{width:min(38vw,520px);aspect-ratio:1;background:var(--teal);right:-60px;top:-40px;opacity:.92}
+h1{font:850 clamp(62px,11.5vw,190px)/.84 Title,Impact,sans-serif;letter-spacing:-.015em;margin:0;max-width:9ch}
+.lead{max-width:46ch;font-size:20px;margin:34px 0 0}
+.board{display:grid;grid-template-columns:1fr 330px;gap:20px 44px;padding:46px clamp(18px,4vw,60px) 60px;align-items:start}
+#plot{width:100%;height:auto;display:block;touch-action:pan-y}
+#plot text{font-size:16px;fill:var(--soft)}
+.side{display:grid;gap:22px}
+.side button{background:var(--ink);color:#fff;border:0;padding:15px 20px;font-weight:650;font-size:19px;cursor:pointer;text-align:left}
+.side label{display:grid;gap:4px}.side output{font-weight:700}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+input[type=search]{width:100%;border:0;border-bottom:3px solid var(--ink);padding:8px 2px;background:none;border-radius:0}
+#job{min-height:8.2em;margin:0}
+#job b{font:800 32px/1 Title,sans-serif;display:block;margin-bottom:6px}
+.big{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:20px 40px;padding:0 clamp(18px,4vw,60px) 70px}
+.big div b{white-space:nowrap;font:850 clamp(60px,8vw,128px)/.85 Title,sans-serif;display:block;letter-spacing:-.01em}
+.big div:first-child b{color:var(--pink)}.big div:nth-child(2) b{color:var(--teal)}.big div:nth-child(3) b{color:var(--both)}
+.big span{display:block;max-width:24ch;margin-top:10px}
+.how{background:var(--both);color:#fff;padding:64px clamp(18px,4vw,60px) 70px;display:grid;grid-template-columns:1fr 1.4fr;gap:30px 70px}
+h2{font:820 clamp(42px,5vw,76px)/.9 Title,sans-serif;margin:0;max-width:12ch}
+.how p{max-width:62ch;margin:0 0 14px}.how a{color:#ffb3cb}
+.how .fine{color:#bcd3dc;font-size:16px}
+@media(max-width:940px){.board,.how{grid-template-columns:1fr}.big{grid-template-columns:1fr}.disc.p{right:-4vw;top:-110px;width:74vw}.disc.t{right:-44vw;top:-60px;width:66vw}.lead{font-size:18px}h1{font-size:23vw}#plot text{font-size:25px}}
+</style>
+</head>
+<body>
+<header class="top"><i class="disc p"></i><i class="disc t"></i><h1>Same difficulty, different pay</h1><p class="lead">In 1986 a U.S. county scored how hard each of its 495 jobs was. Jobs with the same score should pay about the same. Jobs held mostly by women paid less.</p></header>
+<main>
+<section class="board"><svg id="plot" role="img" aria-label="Top monthly pay against difficulty score for every job"></svg>
+<div class="side"><button id="fix">Raise the pay</button>
+<label><span>Count a job as women’s or men’s when at least <output id="sharev"></output> of its people are</span><input id="share" type="range" min="55" max="90" step="5" value="60"></label>
+<label>Find a job<input id="find" type="search" list="names" placeholder="Nurse Staff" autocomplete="off"><datalist id="names"></datalist></label>
+<p id="job" role="status"></p></div></section>
+<section class="big" id="big"></section>
+<section class="how"><h2>How the raise is worked out</h2><div><p>Draw one straight line through the men’s jobs and one through the women’s. The gap between the lines is the part that difficulty does not explain. Every women’s job below the men’s line gets a raise, each a share of its own gap, chosen so that afterwards the two lines are the same. Nobody’s pay goes down.</p><p>This is the equal line method in Canada’s Pay Equity Act. It is applied here to old American data because real pay by job class is rarely published. The <a href="pay-equity-review.xlsx" download>Excel version</a> does the same with live formulas.</p><p class="fine">The lines cross at the easiest jobs, so this uses the version of the method the Canadian regulations set out for that case. Pay is the top of each job’s range, in 1986 dollars a month. The difficulty scores are the county’s own, and a score can carry bias too. Data: “salarygov” in Weisberg, <i>Applied Linear Regression</i>. For learning, not legal advice.</p></div></section>
+</main>
+<script>
+/*EQUITY*/
+const JOBS=@@DATA@@.map(([name,women,people,score,pay],i)=>({name,women,people,score,pay,i}));
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const cash=v=>`$${Math.round(v).toLocaleString('en-CA')}`,small=()=>innerWidth<=940;
+let raised=0,goal=0,pick=null,women,men,result,spots,X,Y,W,H;
+function work(){const share=+$('share').value/100;[women,men]=split(JOBS,share);result=equalLine(women,men);$('sharev').textContent=`${$('share').value}%`;
+  const owed=result.raises.filter(r=>r>.005).length,cost=women.reduce((a,j,i)=>a+result.raises[i]*j.people,0),gap=1-(result.womenLine[0]+result.womenLine[1]*400)/(result.menLine[0]+result.menLine[1]*400);
+  $('big').innerHTML='';[[`${Math.round(gap*100)}% less`,'pay for a women’s job than a men’s job, both scoring 400'],[`${owed} of ${women.length}`,'women’s job classes are owed a raise'],[cash(cost),'a month to close the gap, for every person in those jobs']].forEach(([b,t])=>{const d=document.createElement('div');d.innerHTML='<b></b><span></span>';d.firstChild.textContent=b;d.lastChild.textContent=t;$('big').append(d)})}
+function draw(){const s=$('plot');W=small()?760:1000;H=small()?800:640;const L=small()?104:64,B=H-(small()?76:58);s.replaceChildren();s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  X=v=>L+(v-60)/980*(W-L-10);Y=v=>B-(v-800)/8000*(B-14);
+  for(let v=1000;v<=8000;v+=1000){el(s,'path',{d:`M${L} ${Y(v)}H${W-10}`,stroke:'#13262e','stroke-opacity':.1});if(v%2000==0)el(s,'text',{x:L-10,y:Y(v)+6,'text-anchor':'end'},cash(v))}
+  for(let v=200;v<=1000;v+=200)el(s,'text',{x:X(v),y:B+(small()?32:24),'text-anchor':'middle'},v);
+  el(s,'text',{x:(L+W)/2,y:H-6,'text-anchor':'middle'},'Difficulty score');
+  const g=el(s,'g',{style:'mix-blend-mode:multiply'}),r=n=>Math.max(4.5,Math.sqrt(n)*(small()?3:2.5));
+  spots=new Map();const women_=new Map(women.map((j,i)=>[j,i]));
+  [...JOBS].sort((a,b)=>b.people-a.people).forEach(j=>{const w=women_.has(j),m=men.includes(j),c=el(g,'circle',{cx:X(j.score),r:r(j.people),fill:w?'#ff4d85':m?'#00838d':'#9aa7ab','fill-opacity':.5,style:'mix-blend-mode:multiply;cursor:pointer'});c.onclick=c.onpointerenter=()=>{pick=j;tell();ring()};spots.set(j,[c,w?result.raises[women_.get(j)]:0])});
+  s.men=el(s,'path',{stroke:'#00838d','stroke-width':6});s.women=el(s,'path',{stroke:'#ff4d85','stroke-width':6});
+  s.mt=el(s,'text',{style:'fill:#00666e;font-weight:700','text-anchor':'end'},'Mostly men');s.wt=el(s,'text',{style:'fill:#c81e57;font-weight:700'},'Mostly women');
+  s.ring=el(s,'circle',{fill:'none',stroke:'#13262e','stroke-width':3.5,visibility:'hidden'});move()}
+function move(){for(const [j,[c,up]] of spots)c.setAttribute('cy',Y(j.pay+up*raised));const s=$('plot'),{menLine:m,womenLine:w}=result,at=(l,x)=>l[0]+l[1]*x,x0=Math.min(...women.map(j=>j.score)),x1=Math.max(...women.map(j=>j.score));
+  s.men.setAttribute('d',`M${X(140)} ${Y(at(m,140))}L${X(1020)} ${Y(at(m,1020))}`);const f=x=>at(w,x)+(at(m,x)-at(w,x))*raised;s.women.setAttribute('d',`M${X(x0)} ${Y(f(x0))}L${X(x1)} ${Y(f(x1))}`);
+  s.mt.setAttribute('x',X(925));s.mt.setAttribute('y',Y(at(m,925))-16);s.wt.setAttribute('x',X(x1)+(small()?90:10));s.wt.setAttribute('text-anchor',small()?'end':'start');s.wt.setAttribute('y',Y(f(x1))+(small()?44:26));ring()}
+function ring(){const r=$('plot').ring;if(!pick){r.setAttribute('visibility','hidden');return}const c=spots.get(pick)[0];r.setAttribute('cx',c.getAttribute('cx'));r.setAttribute('cy',c.getAttribute('cy'));r.setAttribute('r',+c.getAttribute('r')+5);r.setAttribute('visibility','visible')}
+function tell(){const p=$('job');p.innerHTML='';if(!pick){p.textContent='Point at a dot, or search, to see one job. Bigger dots hold more people.';return}
+  const i=women.indexOf(pick),up=i<0?0:result.raises[i],b=document.createElement('b');b.textContent=pick.name;const kind=i>=0?(up>.005?`Owed a raise of ${cash(up)} a month.`:'At or above the men’s line, so no raise.'):men.includes(pick)?'Mostly men, so it helps set the men’s line.':'Mixed, so it is left out of both lines.';
+  p.append(b,`${pick.women} of ${pick.people} are women. Score ${pick.score}, top pay ${cash(pick.pay)} a month. ${kind}`)}
+let run;function go(){cancelAnimationFrame(run);goal=goal?0:1;$('fix').textContent=goal?'Back to 1986':'Raise the pay';const from=raised,t0=performance.now(),step=t=>{const f=still?1:Math.min(1,(t-t0)/1100);raised=from+(goal-from)*(f<.5?4*f**3:1-(-2*f+2)**3/2);move();if(f<1)run=requestAnimationFrame(step)};run=requestAnimationFrame(step)}
+$('fix').onclick=go;$('share').oninput=()=>{work();draw();tell()};
+JOBS.forEach(j=>$('names').append(new Option(j.name)));
+$('find').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q)return;const j=JOBS.find(j=>j.name.toLowerCase()==q)??JOBS.find(j=>j.name.toLowerCase().startsWith(q))??JOBS.find(j=>j.name.toLowerCase().includes(q));if(j){pick=j;tell();ring()}};
+pick=JOBS.find(j=>j.name=='Financial Worker Principal');work();draw();tell();let was=small();addEventListener('resize',()=>{if(small()!=was){was=small();draw()}});
+</script>
+</body>
+</html>

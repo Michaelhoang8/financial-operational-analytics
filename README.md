@@ -1,5 +1,28 @@
 # NYC Financial & Operational Analytics
 
+Two reviews of public-sector money. One asks whether jobs of equal difficulty get equal pay. The other tracks whether New York City spends what it planned.
+
+## Same difficulty, different pay
+
+<p align="center"><img src="docs/screenshots/payequity.webp" alt="A chart of 495 jobs. The line for jobs held mostly by women sits below the line for men, then rises to meet it" width="100%"></p>
+
+In 1986 a U.S. county scored how hard each of its 495 jobs was. Jobs with the same score should pay about the same. **Download the repo and open [`payequity/index.html`](payequity/index.html) in a browser**, or open the [Excel version](payequity/pay-equity-review.xlsx).
+
+- **11% less.** At a difficulty score of 400, jobs held mostly by women topped out at $2,398 a month. Jobs held mostly by men reached $2,698.
+- **What closing the gap takes.** 150 of the 183 women's job classes are owed a raise, at $501,309 a month in 1986 dollars. Nobody's pay goes down.
+- **An Excel file someone can use.** 4,982 live formulas. Change one yellow cell, the share that makes a job “mostly women”, and every raise and total follows.
+
+<details>
+<summary>The method, how it is checked, and its limits</summary>
+
+- It follows the equal line method in Canada's Pay Equity Act, in the version its regulations require when the two pay lines cross. After the raises, both lines are the same.
+- The result matches two examples worked out by the Canadian Human Rights Commission, to within ten cents an hour (the published steps are rounded along the way). Python, the web page and the Excel file are tested against each other.
+- `python -m payequity.build` rebuilds the page and `python -m payequity.workbook` the Excel file. The data is `salarygov` from Weisberg's *Applied Linear Regression*.
+- Pay is the top of each class's range, not what each person earned. The scores are the county's own and can carry bias. This is for learning, not legal advice.
+</details>
+
+## New York City: plan against actual
+
 **3,304 published observations across 66 reporting months.** A reproducible analysis of real public data from [NYC OMB Financial Plan Statements — Obligation](https://data.cityofnewyork.us/d/hjjq-k984). The default reports use observed records, with no synthetic financial or operational fields.
 
 ![Report preview](docs/screenshots/powerbi-monthly.png)

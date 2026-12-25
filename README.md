@@ -1,6 +1,29 @@
 # NYC Financial & Operational Analytics
 
-Two reviews of public-sector money. One asks whether jobs of equal difficulty get equal pay. The other tracks whether New York City spends what it planned.
+A department is 15% over budget in October and right on plan by May. Did it stop spending, or did someone change the plan? This project finds out, using New York City’s real books.
+
+<p align="center"><img src="goalposts/film.webp" alt="A football pitch. The ball is far past the goal in October. By May the goal has slid along to meet it" width="100%"></p>
+
+**Download the repo and open [`goalposts/index.html`](goalposts/index.html) in a browser.** Nothing to install.
+
+| Try this | What it does |
+| --- | --- |
+| **You’re the referee** | Real departments, well over plan in the fall and fine by spring. Call it: did they slow down, or did the posts move? |
+| **Fire looks fine on paper** | Over five years the Fire Department finished $148 million over the plan in the report, and $1,061 million over the plan as it stood each month. |
+| **It only happens three times a year** | The plan for months already over changes in November, in January or February, and in April. Never in between. |
+| **Check your own budget** | Paste your months and it finds when the plan moved, and by how much. |
+
+There’s more in here: [a pay equity review](#same-difficulty-different-pay) and [a Power BI report](#month-by-month).
+
+<details>
+<summary>How it works, and its limits</summary>
+
+- Every month the city publishes two plans: one for that month and one for the year so far. If the year so far grows by more than the month’s own plan, the plan for earlier months was rewritten. [`goalposts/goal.js`](goalposts/goal.js) looks for exactly that.
+- “The plan as it stood” adds up each month’s own plan as published that month. It covers 16 departments over the five years that have all eleven months, 2022 to 2026. June isn’t in the data.
+- 27 times a department was more than 5% over in October. 21 of those were reported as back on plan by May, and 15 of the 21 were still over the plan as it stood.
+- `node goalposts/build.mjs` works it all out again. A test checks the totals in SQL, straight from the city’s file.
+- Changing a plan is allowed and often sensible. A raise gets settled or a grant arrives. This shows that it happened, not that anyone did wrong.
+</details>
 
 ## Same difficulty, different pay
 
@@ -21,51 +44,26 @@ In 1986 a U.S. county scored how hard each of its 495 jobs was. Jobs with the sa
 - Pay is the top of each class's range, not what each person earned. The scores are the county's own and can carry bias. This is for learning, not legal advice.
 </details>
 
-## New York City: plan against actual
+## Month by month
 
-**3,304 published observations across 66 reporting months.** A reproducible analysis of real public data from [NYC OMB Financial Plan Statements — Obligation](https://data.cityofnewyork.us/d/hjjq-k984). The default reports use observed records, with no synthetic financial or operational fields.
+<p align="center"><img src="docs/screenshots/powerbi-monthly.png" alt="A Power BI report with spending, plan, and the gap for each city department in July 2026" width="100%"></p>
 
-![Report preview](docs/screenshots/powerbi-monthly.png)
+The same data as a **Power BI** report: 66 months, 25 budget lines, four tables and ten measures. Open [NYC_Obligations.pbip](powerbi/native/NYC_Obligations.pbip) in Power BI Desktop and click **Refresh**. The data is inside, so there’s nothing to connect.
 
-[Dashboard recording](docs/recordings/walkthrough.mp4) · [Screenshot gallery](docs/screenshots) · [Data provenance](docs/DATA_SOURCE.md)
+No Power BI? Open [`reports/dashboard.html`](reports/dashboard.html) in a browser.
 
-## What the project demonstrates
+<details>
+<summary>How it is checked, and its limits</summary>
 
-Current-month obligations, plan-minus-actual variance, and a separate cumulative YTD snapshot. Latest-publication selection prevents revision double-counting. Fiscal years start in July.
+- `python src/build.py` cleans the city’s file and builds the tables with SQL. `python src/build_powerbi.py` writes the Power BI files. Both need only Python.
+- Power BI’s own answers for all 1,628 department months were saved and compared with SQL. [They match](reports/powerbi_validation_results.json).
+- When the city publishes a month twice, the newer one is used. If two versions from the same day disagree, the build stops.
+- The year so far is never added up across months, which would count the same money again and again.
+- These are what the city promised to pay, not cash that left the bank.
+</details>
 
-## Run locally
+## Where the data comes from
 
-Python 3.10+; standard library only. Compressed source snapshots are checked in, so analysis runs offline.
+New York City Office of Management and Budget, [Financial Plan Statements](https://data.cityofnewyork.us/d/hjjq-k984), copied November 24, 2026. [`data/source/manifest.json`](data/source/manifest.json) has the fingerprint. The city doesn’t endorse this project.
 
-```sh
-python scripts/verify_source.py
-python src/build.py
-python src/build_powerbi.py
-python -m unittest discover -s tests -v
-```
-
-Open `reports/dashboard.html` in a browser. Generated SQLite databases are excluded from Git to keep the repository compact; running the pipeline recreates them from the full source. No sampled subset is substituted for the full extract.
-
-## Open in Power BI
-
-Open [NYC_Obligations.pbip](powerbi/native/NYC_Obligations.pbip) in Desktop and click **Refresh**. Sample observations are embedded in M partitions; no machine-specific path or credentials are required. Four tables, four relationships, ten DAX measures and three pages separate monthly facts from cumulative snapshots.
-
-[Native DAX validation](reports/powerbi_validation_results.json) compares all 1,628 agency/month combinations to SQL and verifies that YTD grand totals use the latest selected period, not a sum of snapshots. Desktop validation is local; CI regenerates model files and tests Python/SQL, not the Desktop application.
-
-![YTD report](docs/screenshots/powerbi-ytd.png)
-
-![Historical report](docs/screenshots/powerbi-history.png)
-
-## Analytical scope
-
-No revenue, profit, inventory, delivery data or complete annual expense totals are claimed. June and other missing observations are not filled. Amounts are source-rounded USD millions.
-
-## Reviewable files
-
-- `data/source/`: compressed full source snapshot, source URL, retrieval timestamp and checksums.
-- `src/` and `sql/`: transformations, reporting calculations and local rendering.
-- `reports/`: computed summaries, validation results and source-quality evidence.
-- `tests/`: edge-case tests for the actual source semantics.
-- `docs/`: methodology, screenshots and an automated browser walkthrough.
-
-The earlier synthetic demonstration remains in Git history. Current outputs and screenshots were rebuilt from these public sources; recordings demonstrate the reports, not a person's development session.
+Fonts: Squada One and Titillium Web, SIL Open Font License.

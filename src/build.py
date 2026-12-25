@@ -1,5 +1,5 @@
 """Build NYC obligation reporting from the pinned, unaltered OMB extract."""
-import csv,gzip,json,sqlite3,hashlib,calendar
+import base64,csv,gzip,json,sqlite3,hashlib,calendar
 from decimal import Decimal
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -36,21 +36,9 @@ def main():
  for basis,name in [('Current','FactMonthly'),('Year-to-Date','FactYTD')]:write_csv(name+'.csv',['Period','AgencyKey','Actual','Plan','Publication'],[(r[2],aid[r[4]],r[5],r[6],r[0]) for r in rows if r[3]==basis])
  report={'title':'NYC obligation review','source_rows':len(raw),'model_rows':len(rows),'superseded_rows':removed,'periods':len(periods),'latest_period':latest,'units':'USD millions','checks':checks,'source_sha256':hashlib.sha256(source.read_bytes()).hexdigest()}
  (ROOT/'reports/validation_results.json').write_text(json.dumps(report,indent=2))
- (ROOT/'reports/dashboard_data.json').write_text(json.dumps(monthly,indent=2))
- template=(ROOT/'src/dashboard_template.html').read_text(encoding='utf-8');(ROOT/'reports/dashboard.html').write_text(template.replace('__DATA__',json.dumps(monthly)).replace('__LATEST__',latest),encoding='utf-8')
- worst=min(selected,key=lambda r:r['Variance'])
- (ROOT/'reports/management_brief.md').write_text(f'''# NYC obligation review — {latest}
-
-Source: NYC OMB Financial Plan Statements, dataset hjjq-k984. USD millions.
-
-The latest available month reports {sum(r['Actual'] for r in selected):,.0f} actual obligations against {sum(r['Plan'] for r in selected):,.0f} planned. The largest negative plan-minus-actual difference is {worst['Agency']}: {worst['Variance']:,.0f} million. Investigate the underlying obligation timing and agency commentary before attributing a cause or calling a variance savings.
-
-## Reporting decisions
-- Current and cumulative year-to-date observations are separate facts. YTD values must never be summed across months.
-- Where publication dates repeat a period, keep the latest publication for each agency/period/basis. Same-publication conflicts stop the build.
-- Fiscal years start in July. The source does not contain every month (including missing June observations); no annual totals or fabricated gap fills are shown.
-- Preserve signed adjustments and Intra-City Expenses as published. These are obligations, not cash payments, revenue, profit or audited net expenditure.
-- Source amounts are rounded to millions. Month-to-YTD arithmetic can differ because of revisions and source rounding.
-''',encoding='utf-8')
+ template=(ROOT/'src/dashboard_template.html').read_text(encoding='utf-8')
+ letters={'__TITLE__':'title','__TEXT__':'text600'}
+ for mark,name in letters.items():template=template.replace(mark,base64.b64encode((ROOT/'goalposts/fonts'/f'{name}.woff2').read_bytes()).decode())
+ (ROOT/'reports/dashboard.html').write_text(template.replace('__DATA__',json.dumps(monthly)).replace('__LATEST__',latest),encoding='utf-8',newline='\n')
  db.close();print(json.dumps(report,indent=2))
 if __name__=='__main__':main()

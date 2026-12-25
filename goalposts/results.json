@@ -1,0 +1,154 @@
+{
+ "years": [
+  2022,
+  2026
+ ],
+ "seasons": 80,
+ "table": [
+  {
+   "name": "Fire",
+   "spent": 12233,
+   "over": 148,
+   "really": 1061
+  },
+  {
+   "name": "Police",
+   "spent": 28371,
+   "over": 159,
+   "really": 924
+  },
+  {
+   "name": "Social Services",
+   "spent": 54571,
+   "over": -173,
+   "really": 337
+  },
+  {
+   "name": "Health",
+   "spent": 11803,
+   "over": -509,
+   "really": -39
+  },
+  {
+   "name": "Children’s Services",
+   "spent": 15187,
+   "over": -111,
+   "really": 290
+  },
+  {
+   "name": "Correction",
+   "spent": 5895,
+   "over": -67,
+   "really": 211
+  },
+  {
+   "name": "Hospitals",
+   "spent": 8660,
+   "over": 67,
+   "really": 159
+  },
+  {
+   "name": "Transportation",
+   "spent": 6660,
+   "over": -79,
+   "really": -44
+  },
+  {
+   "name": "Sanitation",
+   "spent": 9504,
+   "over": -165,
+   "really": -151
+  },
+  {
+   "name": "Parks",
+   "spent": 2772,
+   "over": -126,
+   "really": -206
+  },
+  {
+   "name": "Homeless Services",
+   "spent": 16732,
+   "over": -202,
+   "really": -335
+  },
+  {
+   "name": "Environmental Protection",
+   "spent": 7315,
+   "over": -317,
+   "really": -692
+  },
+  {
+   "name": "City University",
+   "spent": 5135,
+   "over": -496,
+   "really": -922
+  },
+  {
+   "name": "City Administration",
+   "spent": 8106,
+   "over": -186,
+   "really": -703
+  },
+  {
+   "name": "Housing",
+   "spent": 7963,
+   "over": -52,
+   "really": -574
+  },
+  {
+   "name": "Education",
+   "spent": 137579,
+   "over": 908,
+   "really": 267
+  }
+ ],
+ "when": [
+  [
+   "July",
+   0
+  ],
+  [
+   "August",
+   0
+  ],
+  [
+   "September",
+   0
+  ],
+  [
+   "October",
+   0
+  ],
+  [
+   "November",
+   4745
+  ],
+  [
+   "December",
+   0
+  ],
+  [
+   "January",
+   4058
+  ],
+  [
+   "February",
+   611
+  ],
+  [
+   "March",
+   0
+  ],
+  [
+   "April",
+   5305
+  ],
+  [
+   "May",
+   0
+  ]
+ ],
+ "hot": 27,
+ "fine": 21,
+ "stillOver": 15
+}

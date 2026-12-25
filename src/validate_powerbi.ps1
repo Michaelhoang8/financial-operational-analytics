@@ -2,7 +2,7 @@ param([Parameter(Mandatory=$true)][int]$Port)
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = Split-Path $PSScriptRoot -Parent
 $biBin = Split-Path (Get-Process PBIDesktop | Select-Object -First 1).Path
-$clientDir = Join-Path $env:TEMP 'northstar-powerbi-client'
+$clientDir = Join-Path $env:TEMP 'powerbi-check'
 New-Item -ItemType Directory -Path $clientDir -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $biBin 'Microsoft.PowerBI.AdomdClient.dll') -Destination $clientDir -Force
 Add-Type -Path (Join-Path $clientDir 'Microsoft.PowerBI.AdomdClient.dll')

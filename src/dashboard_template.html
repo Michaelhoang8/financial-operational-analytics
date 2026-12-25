@@ -1,6 +1,62 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NYC obligation review</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f6f5f1;color:#172d37;font:15px system-ui}main{max-width:1320px;margin:auto;padding:48px}header{border-bottom:3px solid #172d37;padding-bottom:26px;display:flex;justify-content:space-between;align-items:end}h1{font-size:42px;letter-spacing:-1.5px;margin:12px 0}small,label{color:#587078}select{padding:10px;border:1px solid #a7b3b5;background:white;margin:12px 18px 12px 6px}section{margin-top:32px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #b9c5c5;padding:28px 0}.metrics strong{font-size:34px;display:block}h2{font-size:20px}table{border-collapse:collapse;width:100%;background:#fff}td,th{padding:12px;text-align:right;border-bottom:1px solid #e2e7e7}td:first-child,th:first-child{text-align:left}.neg{color:#a23727}svg{width:100%;height:300px;background:white}footer{margin-top:30px;color:#587078;font-size:13px;line-height:1.7}a{color:#126b78}@media(max-width:800px){main{padding:20px}header{display:block}.metrics{grid-template-columns:1fr 1fr}section{overflow:auto}}
-</style><main><header><div><small>NEW YORK CITY · OFFICE OF MANAGEMENT AND BUDGET</small><h1>Obligations against plan</h1><div>Published monthly financial statements · USD millions</div></div><a href="https://data.cityofnewyork.us/d/hjjq-k984">Source dataset ↗</a></header><label>Reporting month<select id="period"></select></label><label>Agency<select id="agency"><option>All agencies</option></select></label><div class="metrics" id="metrics"></div><section><h2>Reported monthly obligations</h2><p>Actual <span style="color:#167c81">■</span> &nbsp; Plan <span style="color:#9aa8b1">■</span> · Available months only; gaps are not zero.</p><svg id="chart" viewBox="0 0 1200 300"></svg></section><section><h2>Agency review</h2><table><thead><tr><th>Agency</th><th>Actual</th><th>Plan</th><th>Plan − actual</th><th>YTD actual</th></tr></thead><tbody id="rows"></tbody></table></section><footer>Current and cumulative YTD figures are kept separate. Signed adjustments are retained. Obligations are not cash payments or profit; positive variance alone does not establish savings. Fiscal year begins in July. Historical publication revisions use the latest available record at each fact grain.</footer></main><script>
-const data=__DATA__,period=document.querySelector('#period'),agency=document.querySelector('#agency'),money=x=>x==null?'Unavailable':x.toLocaleString('en-US',{maximumFractionDigits:0});[...new Set(data.map(r=>r.Period))].sort().reverse().forEach(x=>period.add(new Option(x,x)));[...new Set(data.map(r=>r.Agency))].sort().forEach(x=>agency.add(new Option(x,x)));period.value='__LATEST__';
-function render(){let eligible=data.filter(r=>agency.value==='All agencies'||r.Agency===agency.value),rows=eligible.filter(r=>r.Period===period.value),sum=k=>rows.length?rows.reduce((a,r)=>a+r[k],0):null;document.querySelector('#metrics').innerHTML=[['Actual obligations',sum('Actual')],['Planned obligations',sum('Plan')],['Plan minus actual',sum('Variance')],['YTD actual at month',sum('YTDActual')]].map(([k,v])=>`<div>${k}<strong>${money(v)}</strong><small>USD millions</small></div>`).join('');let tbody=document.querySelector('#rows');tbody.replaceChildren();rows.sort((a,b)=>a.Variance-b.Variance).forEach(r=>{let tr=document.createElement('tr');[r.Agency,...['Actual','Plan','Variance','YTDActual'].map(k=>money(r[k]))].forEach((v,i)=>{let td=document.createElement('td');td.textContent=v;if(i===3&&r.Variance<0)td.className='neg';tr.append(td)});tbody.append(tr)});let periods=[...new Set(eligible.map(r=>r.Period))].filter(p=>p<=period.value).sort().slice(-12),points=periods.map(p=>[p,...['Actual','Plan'].map(k=>eligible.filter(r=>r.Period===p).reduce((a,r)=>a+r[k],0))]),max=Math.max(1,...points.flatMap(r=>r.slice(1).map(Math.abs))),step=1100/points.length;document.querySelector('#chart').innerHTML=points.map(([p,a,b],i)=>{let x=60+i*step;return `<rect x="${x}" y="${a>=0?150-110*a/max:150}" width="${step*.32}" height="${110*Math.abs(a)/max}" fill="#167c81"/><rect x="${x+step*.34}" y="${b>=0?150-110*b/max:150}" width="${step*.32}" height="${110*Math.abs(b)/max}" fill="#9aa8b1"/><text x="${x}" y="280" font-size="12">${p}</text>`}).join('')+`<text x="10" y="30" font-size="12">${money(max)}</text><line x1="55" y1="150" x2="1190" y2="150" stroke="#ccd4d5"/>`;}
-period.onchange=agency.onchange=render;render();</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New York City, month by month</title>
+<style>
+@font-face{font-family:Squada;src:url(data:font/woff2;base64,__TITLE__) format("woff2")}
+@font-face{font-family:Titillium;src:url(data:font/woff2;base64,__TEXT__) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#10231a;font:600 19px/1.45 Titillium,sans-serif}
+main{max-width:1180px;margin:auto;padding:0 24px 60px}
+header{background:repeating-linear-gradient(90deg,#1f8a3b 0 120px,#17702f 120px 240px);color:#fff}
+header div{max-width:1180px;margin:auto;padding:38px 24px 32px}
+h1,h2{font-family:Squada,Impact,sans-serif;font-weight:400;line-height:.95;margin:0}
+h1{font-size:clamp(50px,7vw,92px)}h2{font-size:clamp(34px,4vw,50px);margin-top:46px}
+header p{margin:12px 0 0;font-size:21px;max-width:44em}a{color:inherit}
+.pick{display:flex;flex-wrap:wrap;gap:22px;margin:28px 0}label{display:grid;gap:6px}
+select{font:600 20px Titillium,sans-serif;padding:11px 13px;border:3px solid #10231a;background:#fff;color:#10231a;max-width:100%}
+:focus-visible{outline:4px solid #0b58d0;outline-offset:3px}
+.score{background:#0c0f0d;color:#fff;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:22px 26px}
+.score strong{font:400 clamp(32px,4vw,54px)/1 Squada;color:#ffd60a;display:block;margin-top:4px}
+svg{display:block;width:100%;margin-top:14px}svg text{font:700 17px Titillium,sans-serif;fill:#10231a}
+.key i{display:inline-block;width:20px;height:20px;vertical-align:-3px;margin:0 8px 0 0}.key span{margin-right:26px}
+.scroll{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:640px}
+td,th{padding:9px 14px 9px 0;text-align:right;border-bottom:2px solid #cfd8d2}th{border-color:#10231a}td:first-child,th:first-child{text-align:left}
+.over{color:#c4142c}
+@media(max-width:780px){.score{grid-template-columns:1fr 1fr;padding:18px}main,header div{padding-left:15px;padding-right:15px}}
+</style>
+</head>
+<body>
+<header><div><h1>New York City, month by month</h1><p>What each department planned to spend and what it did, in millions of dollars.</p></div></header>
+<main>
+<div class="pick"><label>Month<select id="period"></select></label><label>Department<select id="agency"><option>All of them</option></select></label></div>
+<div class="score" id="score"></div>
+<h2>The last year</h2><p class="key"><span><i style="background:#1f8a3b"></i>spent</span><span><i style="background:#b9c4bd"></i>planned</span>Months the city didn’t publish are left out.</p>
+<svg id="chart" role="img" aria-label="Spent and planned for each of the last twelve published months"></svg>
+<h2>Who’s over?</h2><div class="scroll"><table><thead><tr><th>Department</th><th>Spent</th><th>Planned</th><th>Over or under</th><th>Spent so far this year</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>Good to know</h2>
+<p>These are what the city promised to pay, not cash that left the bank. Being under plan isn’t always a saving, since a bill may just be late. The city’s year starts in July. “So far this year” is compared with the plan as it reads today, and <a href="../goalposts/index.html">that plan gets changed along the way</a>.</p>
+<p>Data: New York City Office of Management and Budget, <a href="https://data.cityofnewyork.us/d/hjjq-k984">Financial Plan Statements</a>.</p>
+</main>
+<script>
+const data = __DATA__, $ = (id) => document.getElementById(id), ALL = 'All of them', NS = 'http://www.w3.org/2000/svg';
+const money = (x) => (x == null ? 'none' : `${x < 0 ? '−' : ''}$${Math.abs(Math.round(x)).toLocaleString('en-US')}M`), side = (v) => (Math.abs(v) < 0.5 ? 'on plan' : `${money(Math.abs(v))} ${v < 0 ? 'over' : 'under'}`);
+const when = (p, long = true) => new Date(`${p}-15`).toLocaleDateString('en-US', { month: long ? 'long' : 'short', year: long ? 'numeric' : '2-digit' });
+for (const p of [...new Set(data.map((r) => r.Period))].sort().reverse()) $('period').add(new Option(when(p), p));
+for (const a of [...new Set(data.map((r) => r.Agency))].sort()) $('agency').add(new Option(a, a));
+$('period').value = '__LATEST__';
+function render() {
+  const mine = data.filter((r) => $('agency').value === ALL || r.Agency === $('agency').value), rows = mine.filter((r) => r.Period === $('period').value), sum = (k) => (rows.length ? rows.reduce((a, r) => a + r[k], 0) : null);
+  $('score').replaceChildren(...[['Spent this month', money(sum('Actual'))], ['Planned', money(sum('Plan'))], ['So it’s', side(sum('Variance') ?? 0)], ['Spent so far this year', money(sum('YTDActual'))]].map(([k, v]) => { const d = document.createElement('div'), s = document.createElement('strong'); d.textContent = k; s.textContent = v; d.append(s); return d; }));
+  $('rows').replaceChildren(...rows.sort((a, b) => a.Variance - b.Variance).map((r) => { const tr = document.createElement('tr'); [r.Agency, money(r.Actual), money(r.Plan), side(r.Variance), money(r.YTDActual)].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i === 3 && r.Variance < 0) td.className = 'over'; tr.append(td); }); return tr; }));
+  const periods = [...new Set(mine.map((r) => r.Period))].filter((p) => p <= $('period').value).sort().slice(-12), points = periods.map((p) => [p, ...['Actual', 'Plan'].map((k) => mine.filter((r) => r.Period === p).reduce((a, r) => a + r[k], 0))]), most = Math.max(1, ...points.flatMap((p) => p.slice(1))), least = Math.min(0, ...points.flatMap((p) => p.slice(1)));
+  const svg = $('chart'), narrow = innerWidth < 780, w = narrow ? 560 : 1130, h = 300, step = w / points.length, y = (v) => 34 + ((most - v) / (most - least)) * (h - 84); svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.replaceChildren();
+  const put = (tag, a, t) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (t) e.textContent = t; svg.append(e); };
+  points.forEach(([p, ...v], i) => { v.forEach((x, k) => put('rect', { x: i * step + step * (k ? 0.48 : 0.1), y: Math.min(y(0), y(x)), width: step * 0.36, height: Math.abs(y(x) - y(0)), fill: k ? '#b9c4bd' : '#1f8a3b' })); put('text', { x: i * step + step / 2, y: h - 12, 'text-anchor': 'middle' }, narrow ? when(p, false).slice(0, 3) : when(p, false)); }); put('path', { d: `M0 ${y(0)}H${w}`, stroke: '#10231a', 'stroke-width': 3 }); put('text', { x: 4, y: 20 }, `tallest: ${money(most)}`);
+}
+$('period').onchange = $('agency').onchange = render; render();
+</script>
+</body>
+</html>

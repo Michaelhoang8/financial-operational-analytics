@@ -1,8 +1,10 @@
-import json
+"""Checks the numbers Power BI worked out against the ones SQL worked out. Run src/build.py first."""
+import json,sqlite3
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 native=json.loads((root/'reports/powerbi_native_results.json').read_text(encoding='utf-8-sig'))
-sql=json.loads((root/'reports/dashboard_data.json').read_text());lookup={(r['Period'],r['Agency']):r for r in sql}
+db=sqlite3.connect(root/'data/analytics.sqlite');db.row_factory=sqlite3.Row
+sql=[dict(r) for r in db.execute('SELECT * FROM MonthlyReview')];db.close();lookup={(r['Period'],r['Agency']):r for r in sql}
 checks={'all_agency_months_present':len(native['monthly'])==len(sql)}
 for key in ['Actual','Plan','Variance','YTDActual','YTDPlan']:
  checks[key+'_matches_SQL']=all(abs(r[key]-lookup[(r['Period'],r['Agency'])][key])<.000001 for r in native['monthly'])
